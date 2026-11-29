@@ -1,0 +1,93 @@
+name: cloudflare public witness
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'cloudflare/deployment-receipt.json'
+      - '.github/workflows/cloudflare-public-witness.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'cloudflare/deployment-receipt.json'
+      - '.github/workflows/cloudflare-public-witness.yml'
+permissions:
+  contents: read
+jobs:
+  verify-recorded-deployment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify public welcome and exact recorded deployment
+        run: |
+          python - <<'PY'
+          import json
+          import re
+          import urllib.error
+          import urllib.request
+          from pathlib import Path
+          receipt = json.loads(Path("cloudflare/deployment-receipt.json").read_text())
+          base = "https://sleepwealth-agent.mcgill-raylene.workers.dev"
+          assert receipt["public_url"] == base
+          def get(path):
+              import urllib.parse
+              class NoRedirect(urllib.request.HTTPRedirectHandler):
+                  def redirect_request(self, req, fp, code, msg, headers, newurl):
+                      return None
+              opener = urllib.request.build_opener(NoRedirect())
+              try:
+                  request = urllib.request.Request(base + path, headers={"User-Agent": "SleepWealth-Public-Witness/1.0"})
+                  with opener.open(request, timeout=15) as response:
+                      assert response.status == 200
+                      if response.geturl() != base + path:
+                          from urllib.parse import urlsplit
+                          actual = urlsplit(response.geturl())
+                          expected = urlsplit(base + path)
+                          print(json.dumps({
+                              "classification": "UNVERIFIED",
+                              "code": "UNEXPECTED_FINAL_URL",
+                              "requested_path": path,
+                              "http_status": response.status,
+                              "observed_scheme": actual.scheme,
+                              "observed_host": actual.hostname,
+                              "same_origin": (actual.scheme, actual.netloc) == (expected.scheme, expected.netloc),
+                              "same_path": actual.path == expected.path,
+                              "query_present": bool(actual.query),
+                          }), flush=True)
+                          raise AssertionError("Public witness did not reach the requested canonical URL")
+                      return response.read(262144).decode("utf-8"), response.headers
+              except urllib.error.HTTPError as exc:
+                  if 300 <= exc.code < 400:
+                      target = urllib.parse.urlsplit(urllib.parse.urljoin(base + path, exc.headers.get("Location", "")))
+                      print(json.dumps({"classification": "UNVERIFIED", "path": path, "redirect_status": exc.code, "target_host": target.hostname, "target_path": target.path if target.path in ("/", "/welcome", "/lab", "/health") else "[redacted]"}), flush=True)
+                  from urllib.parse import urlsplit, urljoin
+                  location = exc.headers.get("Location")
+                  if location:
+                      target = urlsplit(urljoin(base + path, location))
+                      print(json.dumps({
+                          "classification": "UNVERIFIED",
+                          "code": "HTTP_REDIRECT",
+                          "http_status": exc.code,
+                          "target_scheme": target.scheme,
+                          "target_host": target.hostname,
+                          "access_login_hint": target.path.startswith("/cdn-cgi/access/"),
+                          "query_present": bool(target.query),
+                      }), flush=True)
+                  body = exc.read(4096).decode("utf-8", errors="replace")
+                  code = re.search(r"(?i)\berror(?:\s+code\s*[:=]?|\s*:)\s*(1[0-9]{3})\b", body)
+                  print(json.dumps({"classification": "UNVERIFIED", "path": path, "http_status": exc.code, "provider_error_code": code.group(1) if code else None, "headers": {key: exc.headers.get(key) for key in ("Server", "CF-Ray", "CF-Mitigated", "Content-Type") if exc.headers.get(key)}}), flush=True)
+                  raise
+          welcome, headers = get("/")
+          assert "Welcome to Sleep Wealth" in welcome
+          assert 'href="/lab"' in welcome
+          assert "<form" not in welcome.lower() and "<script" not in welcome.lower()
+          assert "default-src 'none'" in headers["Content-Security-Policy"]
+          lab, _ = get("/lab")
+          assert "Full lab is not connected" in lab
+          health, _ = get("/health")
+          health = json.loads(health)
+          assert health["source_sha"] == receipt["source_sha"]
+          assert health["scope"] == "welcome-only"
+          for key in ("full_lab_available", "supabase_connected", "live_execution", "real_money", "execution_authorized"):
+              assert health[key] is False, key
+          print(json.dumps({"classification": "VERIFIED", "scope": "welcome-only", "observed_source_sha": health["source_sha"], "public_url": base}))
+          PY
