@@ -27,6 +27,12 @@ Live-money readiness adds separate provider/account evidence. An adult-eligibili
 and a live-provider-session receipt must independently authenticate and bind to the same
 non-secret account fingerprint. Neither receipt grants execution authority.
 
+## Welcome door
+
+The web entry at `/` and `/welcome` explains the educational simulation boundary.
+The existing paper lab is available at `/lab`. No registration or paid access is
+implemented by the welcome flow. See [release plan](docs/welcome-release-plan.md).
+
 ## Quick start
 
 ```bash

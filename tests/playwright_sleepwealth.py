@@ -105,6 +105,13 @@ def prove(context, prefix):
     try:
         response = page.goto(BASE_URL, wait_until="networkidle")
         assert response is not None and response.ok
+        stage = "welcome-door"
+        expect(page.get_by_role("heading", name="Welcome to Sleep Wealth.")).to_be_visible()
+        expect(page.get_by_text("EDUCATIONAL SIMULATION ONLY")).to_be_visible()
+        expect(page.get_by_text("No account is required", exact=False)).to_be_visible()
+        assert page.locator("form").count() == 0
+        page.get_by_role("link", name="Explore the paper lab").click()
+        expect(page.get_by_role("link", name="Back to welcome")).to_be_visible()
         stage = "initial-render"
         write_debug(page, prefix, stage)
 
