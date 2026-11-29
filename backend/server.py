@@ -15,6 +15,7 @@ from backend.external_observers import (
     get_sideshift_public_catalog,
     normalize_pump_fun_public_evidence,
 )
+from backend.welcome import WELCOME_HTML
 from broker.base import Order
 from broker.factory import get_broker
 from engine.evaluator import ProposalEvaluator
@@ -71,6 +72,7 @@ form{display:grid;grid-template-columns:1.1fr .9fr .9fr 1.1fr;gap:11px;margin-to
   <div class="orbit" aria-hidden="true"></div>
   <div class="topline"><span class="eyebrow">NIGHT MINERAL · PAPER LAB</span><span class="badge">SEPARATE LANES · READ-ONLY DATA · $0 REAL MONEY</span></div>
   <h1>Sleep Wealth</h1>
+  <p><a href="/welcome" style="color:var(--glacier)">Back to welcome</a></p>
   <p id="lane-copy">Stocks live in their own lane: U.S.-listed discovery, read-only observation, paper-only simulation.</p>
   <nav class="lane-tabs" aria-label="Market lanes">
     <button class="lane-tab" type="button" data-lane="stock-market" aria-pressed="true">Stocks</button>
@@ -570,7 +572,9 @@ class SleepWealthHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path
-        if path == "/":
+        if path in {"/", "/welcome"}:
+            return self._send_html(WELCOME_HTML)
+        if path == "/lab":
             return self._send_html(DASHBOARD_HTML)
         if path == "/health":
             rules = load_rules()
