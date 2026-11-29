@@ -38,7 +38,8 @@ def test_public_witness_identifies_its_http_client():
     base = "https://sleepwealth-agent.mcgill-raylene.workers.dev"
     namespace = {"urllib": urllib, "base": base}
     exec(compile(ast.Module(body=[get], type_ignores=[]), "<witness>", "exec"), namespace)
-    with patch("urllib.request.urlopen") as urlopen:
+    with patch("urllib.request.build_opener") as build_opener:
+        urlopen = build_opener.return_value.open
         response = MagicMock()
         response.status = 200
         response.read.return_value = b"ok"
@@ -51,3 +52,5 @@ def test_public_witness_identifies_its_http_client():
             assert request.get_header("User-agent") == "SleepWealth-Public-Witness/1.0"
             assert request.full_url == base + path
             assert urlopen.call_args.kwargs == {"timeout": 15}
+            handler = build_opener.call_args.args[0]
+            assert handler.redirect_request(request, None, 302, "Found", {}, base + "/welcome") is None
