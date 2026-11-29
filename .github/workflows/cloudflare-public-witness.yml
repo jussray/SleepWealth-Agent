@@ -59,6 +59,19 @@ jobs:
                   if 300 <= exc.code < 400:
                       target = urllib.parse.urlsplit(urllib.parse.urljoin(base + path, exc.headers.get("Location", "")))
                       print(json.dumps({"classification": "UNVERIFIED", "path": path, "redirect_status": exc.code, "target_host": target.hostname, "target_path": target.path if target.path in ("/", "/welcome", "/lab", "/health") else "[redacted]"}), flush=True)
+                  from urllib.parse import urlsplit, urljoin
+                  location = exc.headers.get("Location")
+                  if location:
+                      target = urlsplit(urljoin(base + path, location))
+                      print(json.dumps({
+                          "classification": "UNVERIFIED",
+                          "code": "HTTP_REDIRECT",
+                          "http_status": exc.code,
+                          "target_scheme": target.scheme,
+                          "target_host": target.hostname,
+                          "access_login_hint": target.path.startswith("/cdn-cgi/access/"),
+                          "query_present": bool(target.query),
+                      }), flush=True)
                   body = exc.read(4096).decode("utf-8", errors="replace")
                   code = re.search(r"(?i)\berror(?:\s+code\s*[:=]?|\s*:)\s*(1[0-9]{3})\b", body)
                   print(json.dumps({"classification": "UNVERIFIED", "path": path, "http_status": exc.code, "provider_error_code": code.group(1) if code else None, "headers": {key: exc.headers.get(key) for key in ("Server", "CF-Ray", "CF-Mitigated", "Content-Type") if exc.headers.get(key)}}), flush=True)
