@@ -18,3 +18,8 @@ def test_public_receipt_never_claims_full_runtime_or_http_proof():
     assert receipt["provider_readback"] is True
     for key in ("http_verified", "full_lab_available", "supabase_connected", "live_execution", "real_money"):
         assert receipt[key] is False
+
+
+def test_vercel_git_auto_deployments_are_disabled():
+    config = json.loads((ROOT / "vercel.json").read_text())
+    assert config["git"]["deploymentEnabled"] is False
