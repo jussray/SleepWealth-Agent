@@ -38,7 +38,22 @@ jobs:
                   request = urllib.request.Request(base + path, headers={"User-Agent": "SleepWealth-Public-Witness/1.0"})
                   with opener.open(request, timeout=15) as response:
                       assert response.status == 200
-                      assert response.geturl() == base + path
+                      if response.geturl() != base + path:
+                          from urllib.parse import urlsplit
+                          actual = urlsplit(response.geturl())
+                          expected = urlsplit(base + path)
+                          print(json.dumps({
+                              "classification": "UNVERIFIED",
+                              "code": "UNEXPECTED_FINAL_URL",
+                              "requested_path": path,
+                              "http_status": response.status,
+                              "observed_scheme": actual.scheme,
+                              "observed_host": actual.hostname,
+                              "same_origin": (actual.scheme, actual.netloc) == (expected.scheme, expected.netloc),
+                              "same_path": actual.path == expected.path,
+                              "query_present": bool(actual.query),
+                          }), flush=True)
+                          raise AssertionError("Public witness did not reach the requested canonical URL")
                       return response.read(262144).decode("utf-8"), response.headers
               except urllib.error.HTTPError as exc:
                   if 300 <= exc.code < 400:
