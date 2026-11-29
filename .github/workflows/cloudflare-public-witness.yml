@@ -1,0 +1,48 @@
+name: cloudflare public witness
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'cloudflare/deployment-receipt.json'
+      - '.github/workflows/cloudflare-public-witness.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'cloudflare/deployment-receipt.json'
+      - '.github/workflows/cloudflare-public-witness.yml'
+permissions:
+  contents: read
+jobs:
+  verify-recorded-deployment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify public welcome and exact recorded deployment
+        run: |
+          python - <<'PY'
+          import json
+          import urllib.request
+          from pathlib import Path
+          receipt = json.loads(Path("cloudflare/deployment-receipt.json").read_text())
+          base = "https://sleepwealth-agent.mcgill-raylene.workers.dev"
+          assert receipt["public_url"] == base
+          def get(path):
+              with urllib.request.urlopen(base + path, timeout=15) as response:
+                  assert response.status == 200
+                  assert response.geturl() == base + path
+                  return response.read(262144).decode("utf-8"), response.headers
+          welcome, headers = get("/")
+          assert "Welcome to Sleep Wealth" in welcome
+          assert 'href="/lab"' in welcome
+          assert "<form" not in welcome.lower() and "<script" not in welcome.lower()
+          assert "default-src 'none'" in headers["Content-Security-Policy"]
+          lab, _ = get("/lab")
+          assert "Full lab is not connected" in lab
+          health, _ = get("/health")
+          health = json.loads(health)
+          assert health["source_sha"] == receipt["source_sha"]
+          assert health["scope"] == "welcome-only"
+          for key in ("full_lab_available", "supabase_connected", "live_execution", "real_money", "execution_authorized"):
+              assert health[key] is False, key
+          print(json.dumps({"classification": "VERIFIED", "scope": "welcome-only", "observed_source_sha": health["source_sha"], "public_url": base}))
+          PY
