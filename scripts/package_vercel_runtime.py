@@ -24,6 +24,7 @@ RUNTIME_FILES = (
     "backend/__init__.py",
     "backend/practice_state_store.py",
     "backend/server.py",
+    "backend/welcome.py",
     "backend/external_observers.py",
     "backend/pump_live_box_server.py",
     "backend/pump_sandbox_receipts.py",
