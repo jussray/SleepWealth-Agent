@@ -21,16 +21,21 @@ jobs:
         run: |
           python - <<'PY'
           import json
+          import urllib.error
           import urllib.request
           from pathlib import Path
           receipt = json.loads(Path("cloudflare/deployment-receipt.json").read_text())
           base = "https://sleepwealth-agent.mcgill-raylene.workers.dev"
           assert receipt["public_url"] == base
           def get(path):
-              with urllib.request.urlopen(base + path, timeout=15) as response:
-                  assert response.status == 200
-                  assert response.geturl() == base + path
-                  return response.read(262144).decode("utf-8"), response.headers
+              try:
+                  with urllib.request.urlopen(base + path, timeout=15) as response:
+                      assert response.status == 200
+                      assert response.geturl() == base + path
+                      return response.read(262144).decode("utf-8"), response.headers
+              except urllib.error.HTTPError as exc:
+                  print(json.dumps({"classification": "UNVERIFIED", "path": path, "http_status": exc.code, "headers": {key: exc.headers.get(key) for key in ("Server", "CF-Ray", "CF-Mitigated", "Content-Type") if exc.headers.get(key)}}), flush=True)
+                  raise
           welcome, headers = get("/")
           assert "Welcome to Sleep Wealth" in welcome
           assert 'href="/lab"' in welcome
