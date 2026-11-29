@@ -30,7 +30,8 @@ jobs:
           assert receipt["public_url"] == base
           def get(path):
               try:
-                  with urllib.request.urlopen(base + path, timeout=15) as response:
+                  request = urllib.request.Request(base + path, headers={"User-Agent": "SleepWealth-Public-Witness/1.0"})
+                  with urllib.request.urlopen(request, timeout=15) as response:
                       assert response.status == 200
                       assert response.geturl() == base + path
                       return response.read(262144).decode("utf-8"), response.headers
