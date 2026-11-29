@@ -6,5 +6,8 @@
       "src": "/(.*)",
       "dest": "/api/index?__sw_path=$1"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": false
+  }
 }
