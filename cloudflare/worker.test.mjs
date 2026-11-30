@@ -99,3 +99,25 @@ test('demo presents comparison and clear financial and privacy disclosures', asy
   assert.match(html,/browser history or ordinary hosting logs/);
   assert.match(html,/No orders, deposits, withdrawals, custody or brokerage connections/);
 });
+
+test('lab rejects oversized, duplicate and unexpected query inputs', async () => {
+  for (const path of ['/lab?start=1&start=2','/lab?scenario=budget&scenario=resource','/lab?unknown=1','/lab?start='+'1'.repeat(513)]) {
+    assert.equal((await request(path)).status,400);
+  }
+});
+test('query variants are not indexed and carry privacy notice before inputs', async () => {
+  const response = await request('/lab?start=20');
+  assert.equal(response.headers.get('x-robots-tag'),'noindex, follow');
+  const html = await response.text();
+  assert.ok(html.indexOf('Use invented amounts only') < html.indexOf('<form'));
+  assert.equal((await request('/lab')).headers.get('x-robots-tag'),null);
+  assert.equal((await request('/health')).headers.get('x-robots-tag'),'noindex, nofollow');
+});
+test('HEAD responses contain no body and reject writes', async () => {
+  for (const path of ['/','/lab','/health','/robots.txt','/sitemap.xml']) {
+    const response=await request(path,'HEAD');
+    assert.equal(response.status,200);
+    assert.equal(await response.text(),'');
+    assert.equal((await request(path,'POST')).status,405);
+  }
+});
