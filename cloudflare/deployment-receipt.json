@@ -1,13 +1,14 @@
 {
   "schema": "sleepwealth-cloudflare-welcome-receipt-v1",
   "scope": "welcome-only",
-  "source_sha": "7f54e4f24e6bb98c86ed7497f83dca561783dafc",
-  "deployment_id": "ad660d67-85d8-413a-813a-fad99173e28d",
+  "source_sha": "aea575017426b16e5cdc42f6a201e52bda65d352",
+  "deployment_id": "0f3aa5d1-22e3-424a-8727-2591b03e6a73",
   "public_url": "https://sleepwealth-agent.mcgill-raylene.workers.dev",
   "provider_readback": true,
   "http_verified": false,
   "full_lab_available": false,
   "supabase_connected": false,
   "live_execution": false,
-  "real_money": false
+  "real_money": false,
+  "version_id": "be0f97dc-e6df-4bc6-a5b7-a357635dea2e"
 }
