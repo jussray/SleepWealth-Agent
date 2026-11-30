@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { calculateExample } from './worker.mjs';
+import worker, { calculateExample, compareExamples } from './worker.mjs';
 
 const request = (path, method = 'GET', env = {}) =>
   worker.fetch(new Request('https://example.invalid' + path, { method }), env);
@@ -83,4 +83,19 @@ test('lab form recalculates fictional amounts and fails safely', async () => {
   assert.equal((await request('/lab?start=NaN')).status, 400);
   assert.equal((await request('/lab?start=1&start=2')).status, 400);
   assert.equal((await request('/lab','POST')).status, 405);
+});
+
+test('comparison uses the same starting balance and preserves losses', () => {
+  assert.deepEqual(compareExamples(10000,2500,4000).map(x=>[x.change,x.end]),[[0,10000],[2500,12500],[-4000,6000],[-1500,8500]]);
+  assert.equal(compareExamples(0,0,100)[3].end,-100);
+  for (const n of [-1,1.5,100001,NaN,Infinity]) assert.throws(()=>compareExamples(n,0,0),RangeError);
+});
+test('demo presents comparison and clear financial and privacy disclosures', async () => {
+  const html = await (await request('/lab?start=100&increase=25&decrease=40')).text();
+  assert.match(html,/Compare hypothetical outcomes/);
+  assert.match(html,/Combined example/);
+  assert.match(html,/not investment, legal or tax advice/);
+  assert.match(html,/may lose value, including principal/);
+  assert.match(html,/browser history or ordinary hosting logs/);
+  assert.match(html,/No orders, deposits, withdrawals, custody or brokerage connections/);
 });
