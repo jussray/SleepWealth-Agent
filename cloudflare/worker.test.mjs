@@ -41,3 +41,29 @@ test('unimplemented routes and every mutation fail closed', async () => {
   }
   assert.equal((await request('/', 'POST')).status, 405);
 });
+
+test('fictional examples calculate positive and negative changes', async () => {
+  for (const [scenario, result] of [['budget', '$85.00'], ['resource', '$112.00'], ['pricefall', '$80.00'], ['pricerise', '$110.00']]) {
+    const response = await request('/lab?scenario=' + scenario);
+    const html = await response.text();
+    assert.equal(response.status, 200);
+    assert.ok(html.includes('<dd>' + result + '</dd>'));
+    assert.match(html, /Educational examples only/);
+  }
+  const invalid = await (await request('/lab?scenario=%3Cscript%3E')).text();
+  assert.ok(!invalid.includes('<script>'));
+  assert.ok(invalid.includes('Budget example'));
+});
+test('discovery metadata is canonical and indexes only public learning pages', async () => {
+  const html = await (await request('/')).text();
+  assert.match(html, /name="description"/);
+  assert.match(html, /itemtype="https:\/\/schema.org\/WebSite"/);
+  assert.ok(html.includes('<link rel="canonical" href="https://sleepwealth-agent.mcgill-raylene.workers.dev/">'));
+  assert.match(html, /What is Sleep Wealth/);
+  const sitemap = await (await request('/sitemap.xml')).text();
+  assert.ok(sitemap.includes('<loc>https://sleepwealth-agent.mcgill-raylene.workers.dev/lab</loc>'));
+  assert.ok(!sitemap.includes('/health'));
+  const robots = await (await request('/robots.txt')).text();
+  assert.match(robots, /Disallow: \/api\//);
+  assert.equal((await request('/lab', 'POST')).status, 405);
+});
