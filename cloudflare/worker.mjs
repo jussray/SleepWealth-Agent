@@ -6,9 +6,27 @@ const SCENARIOS = Object.freeze({
   pricerise: {title: 'Fictional price increase', start: 10000, income: 1500, expense: 500, explanation: 'A hypothetical increase is reduced by fictional costs. It does not predict actual returns.'}
 });
 const money = cents => (cents < 0 ? '-' : '') + '$' + (Math.abs(cents) / 100).toFixed(2);
-function renderLab(key) {
-  const scenario = Object.hasOwn(SCENARIOS, key) ? SCENARIOS[key] : SCENARIOS.budget;
-  const net = scenario.income - scenario.expense;
+export function calculateExample(defaults, params) {
+  function amount(key, fallback) {
+    const entries = params.getAll(key);
+    if (!entries.length) return fallback;
+    if (entries.length !== 1 || !/^\d{1,4}(?:\.\d{1,2})?$/.test(entries[0])) throw new RangeError('Invalid fictional amount');
+    const [whole, fraction = ''] = entries[0].split('.');
+    const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+    if (cents > 100000) throw new RangeError('Invalid fictional amount');
+    return cents;
+  }
+  const start = amount('start', defaults.start);
+  const income = amount('increase', defaults.income);
+  const expense = amount('decrease', defaults.expense);
+  const net = income - expense;
+  return {start, income, expense, net, end: start + net};
+}
+function renderLab(params) {
+  const requested = params.get('scenario');
+  const key = Object.hasOwn(SCENARIOS, requested) ? requested : 'budget';
+  const scenario = SCENARIOS[key];
+  const {start, income, expense, net, end} = calculateExample(scenario, params);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sleep Wealth | Fictional money learning lab</title>
 <meta name="description" content="Practice financial literacy with fictional budgets, resource costs and hypothetical price changes. No real-money transactions.">
@@ -19,7 +37,7 @@ function renderLab(key) {
 <meta property="og:description" content="Practice financial literacy with fictional budgets, resource costs and hypothetical price changes. No real-money transactions.">
 <meta property="og:url" content="https://sleepwealth-agent.mcgill-raylene.workers.dev/lab">
 <meta name="twitter:card" content="summary">
-<style>body{color-scheme:dark;background:#0b0f0c;color:#eee5cc;font:1rem/1.65 system-ui,sans-serif;margin:auto;max-width:760px;padding:24px}a{color:#9ae7df}a:focus-visible{outline:3px solid #d6ff45;outline-offset:4px}nav{display:flex;flex-wrap:wrap;gap:12px}nav a{padding:10px;border:1px solid #343b31;border-radius:8px}article{border:1px solid #343b31;background:#151a15;padding:20px;border-radius:12px;margin:20px 0}dl{display:grid;grid-template-columns:1fr auto;gap:8px}dd{margin:0;font-weight:bold}h1{line-height:1.15}</style></head><body><main><a href="/welcome">Back to welcome</a><h1>Fictional money learning lab</h1><p>Educational examples only. Select a scenario to compare fictional balances, expenses and price changes. No personal information is collected.</p><nav aria-label="Choose an example">${Object.entries(SCENARIOS).map(([id,s])=>'<a href="/lab?scenario='+id+'">'+s.title+'</a>').join('')}</nav><article><h2>${scenario.title}</h2><dl><dt>Starting fictional balance</dt><dd>${money(scenario.start)}</dd><dt>Increase</dt><dd>${money(scenario.income)}</dd><dt>Decrease</dt><dd>${money(scenario.expense)}</dd><dt>Net change</dt><dd>${money(net)}</dd><dt>Ending fictional balance</dt><dd>${money(scenario.start+net)}</dd></dl><p>${scenario.explanation}</p></article><p>Full lab is not connected to this Cloudflare runtime. This practice lab has no real market data, orders, accounts, payments, deposits or earnings claims.</p></main></body></html>`;
+<style>body{color-scheme:dark;background:#0b0f0c;color:#eee5cc;font:1rem/1.65 system-ui,sans-serif;margin:auto;max-width:760px;padding:24px}a{color:#9ae7df}a:focus-visible{outline:3px solid #d6ff45;outline-offset:4px}nav{display:flex;flex-wrap:wrap;gap:12px}nav a{padding:10px;border:1px solid #343b31;border-radius:8px}article{border:1px solid #343b31;background:#151a15;padding:20px;border-radius:12px;margin:20px 0}dl{display:grid;grid-template-columns:1fr auto;gap:8px}dd{margin:0;font-weight:bold}h1{line-height:1.15}form{display:grid;gap:12px}label{display:grid;gap:4px}input,button{font:inherit;padding:10px;color:inherit;background:#151a15;border:1px solid #626b57;border-radius:6px}button{background:#d6ff45;color:#0b0f0c;font-weight:bold}input:focus-visible,button:focus-visible{outline:3px solid #9ae7df;outline-offset:3px}</style></head><body><main><a href="/welcome">Back to welcome</a><h1>Fictional money learning lab</h1><p>Educational examples only. Select a scenario to compare fictional balances, expenses and price changes. No personal information is collected.</p><nav aria-label="Choose an example">${Object.entries(SCENARIOS).map(([id,s])=>'<a href="/lab?scenario='+id+'">'+s.title+'</a>').join('')}</nav><article><h2>${scenario.title}</h2><form action="/lab" method="get"><input type="hidden" name="scenario" value="${key}"><label>Starting fictional dollars<input name="start" type="number" min="0" max="1000" step="0.01" required value="${(start/100).toFixed(2)}"></label><label>Fictional increase<input name="increase" type="number" min="0" max="1000" step="0.01" required value="${(income/100).toFixed(2)}"></label><label>Fictional decrease<input name="decrease" type="number" min="0" max="1000" step="0.01" required value="${(expense/100).toFixed(2)}"></label><button type="submit">Calculate example</button><a href="/lab?scenario=${key}">Reset example</a></form><dl><dt>Starting fictional balance</dt><dd>${money(start)}</dd><dt>Increase</dt><dd>${money(income)}</dd><dt>Decrease</dt><dd>${money(expense)}</dd><dt>Net change</dt><dd>${money(net)}</dd><dt>Ending fictional balance</dt><dd>${money(end)}</dd></dl><p>${scenario.explanation}</p></article><p>Full lab is not connected to this Cloudflare runtime. This practice lab has no real market data, orders, accounts, payments, deposits or earnings claims.</p></main></body></html>`;
 }
 
 const headers = {
@@ -42,7 +60,14 @@ export default {
       return respond('Method not allowed', 405, 'text/plain; charset=utf-8', { Allow: 'GET, HEAD' });
     }
     if (path === '/' || path === '/welcome') return respond(WELCOME, 200, 'text/html; charset=utf-8');
-    if (path === '/lab') return respond(renderLab(new URL(request.url).searchParams.get('scenario')), 200, 'text/html; charset=utf-8');
+    if (path === '/lab') {
+      try {
+        return respond(renderLab(new URL(request.url).searchParams), 200, 'text/html; charset=utf-8', {'Content-Security-Policy': headers['Content-Security-Policy'].replace("form-action 'none'", "form-action 'self'")});
+      } catch (error) {
+        if (!(error instanceof RangeError)) throw error;
+        return respond('Enter fictional amounts between 0 and 1000 with at most two decimal places.', 400, 'text/plain; charset=utf-8');
+      }
+    }
     if (path === '/robots.txt') return respond('User-agent: *\nAllow: /$\nAllow: /welcome$\nAllow: /lab\nAllow: /sitemap.xml\nDisallow: /api/\nDisallow: /health\nSitemap: https://sleepwealth-agent.mcgill-raylene.workers.dev/sitemap.xml\n', 200, 'text/plain; charset=utf-8');
     if (path === '/sitemap.xml') return respond('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://sleepwealth-agent.mcgill-raylene.workers.dev/</loc></url><url><loc>https://sleepwealth-agent.mcgill-raylene.workers.dev/lab</loc></url></urlset>', 200, 'application/xml; charset=utf-8');
     if (path === '/health') {

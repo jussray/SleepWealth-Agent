@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker from './worker.mjs';
+import worker, { calculateExample } from './worker.mjs';
 
 const request = (path, method = 'GET', env = {}) =>
   worker.fetch(new Request('https://example.invalid' + path, { method }), env);
@@ -66,4 +66,21 @@ test('discovery metadata is canonical and indexes only public learning pages', a
   const robots = await (await request('/robots.txt')).text();
   assert.match(robots, /Disallow: \/api\//);
   assert.equal((await request('/lab', 'POST')).status, 405);
+});
+
+const defaults = {start:10000,income:2000,expense:3500};
+test('default example',()=>assert.deepEqual(calculateExample(defaults,new URLSearchParams()),{start:10000,income:2000,expense:3500,net:-1500,end:8500}));
+test('custom numbers calculate exactly in cents',()=>assert.deepEqual(calculateExample(defaults,new URLSearchParams('start=120.50&increase=3.10&decrease=5.25')),{start:12050,income:310,expense:525,net:-215,end:11835}));
+test('negative outcome is represented without clamping',()=>assert.equal(calculateExample(defaults,new URLSearchParams('start=0&increase=0&decrease=1')).end,-100));
+test('rejects invalid and duplicate inputs',()=>{for(const s of ['start=-1','start=NaN','start=1e2','start=1000.01','start=1.001','start=1&start=2','increase=%3Cscript%3E','decrease='])assert.throws(()=>calculateExample(defaults,new URLSearchParams(s)),RangeError)});
+test('lab form recalculates fictional amounts and fails safely', async () => {
+  const r = await request('/lab?start=120.50&increase=3.10&decrease=5.25');
+  const html = await r.text();
+  assert.equal(r.status, 200);
+  assert.ok(html.includes('<dd>$118.35</dd>'));
+  assert.ok(html.includes('name="start"'));
+  assert.match(r.headers.get('content-security-policy'), /form-action 'self'/);
+  assert.equal((await request('/lab?start=NaN')).status, 400);
+  assert.equal((await request('/lab?start=1&start=2')).status, 400);
+  assert.equal((await request('/lab','POST')).status, 405);
 });
