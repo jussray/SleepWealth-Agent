@@ -2,12 +2,13 @@ name: cloudflare welcome checks
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, fix/cloudflare-deployment-receipt-20261129]
 permissions:
   contents: read
 jobs:
   verify-welcome:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
@@ -15,4 +16,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Bind tests to exact head
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m scripts.generate_public_review_demo --check
       - run: node --test cloudflare/worker.test.mjs
