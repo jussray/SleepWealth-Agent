@@ -121,3 +121,32 @@ test('HEAD responses contain no body and reject writes', async () => {
     assert.equal((await request(path,'POST')).status,405);
   }
 });
+
+test('D1 reads only the generated educational receipt, with a fixed bound key', async () => {
+  const {default: demo} = await import('./public-review-demo.mjs');
+  const {readDemoReceipt, DEMO_FINGERPRINT} = await import('./receipt-store.mjs');
+  const db = {prepare(sql) {
+    assert.match(sql, /WHERE fingerprint = \?/);
+    assert.match(sql, /public_educational_demo/);
+    return {bind(key) {
+      assert.equal(key, DEMO_FINGERPRINT);
+      return {first: async () => ({payload: JSON.stringify(demo)})};
+    }};
+  }};
+  const rows = await readDemoReceipt({DB:db});
+  assert.equal(rows.length, 3);
+  assert.equal(rows[0].status,'REVIEW_READY');
+  assert.deepEqual(rows[1].missing,['rights_confirmed','delivery_ready']);
+  const r=await request('/lab','GET',{DB:db});
+  assert.match(await r.text(), /Stored educational review demo/);
+  assert.equal((await (await request('/health','GET',{DB:db})).json()).d1_review_demo_verified,true);
+});
+test('missing, corrupt or unavailable D1 never claims a verified demo', async () => {
+  for (const env of [{}, {DB:{prepare:()=>({bind:()=>({first:async()=>null})})}}, {DB:{prepare:()=>({bind:()=>({first:async()=>({payload:'<script>bad</script>'})})})}}, {DB:{prepare:()=>{throw Error('offline')}}}]) {
+    const r=await request('/lab','GET',env);
+    const html=await r.text();
+    assert.match(html,/Stored review demo unavailable/);
+    assert.doesNotMatch(html, /<script>bad/);
+    assert.equal((await (await request('/health','GET',env)).json()).d1_review_demo_verified,false);
+  }
+});

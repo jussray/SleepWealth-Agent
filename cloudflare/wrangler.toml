@@ -3,3 +3,9 @@ main = "worker.mjs"
 compatibility_date = "2026-10-15"
 workers_dev = true
 preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sleepwealth-review"
+database_id = "3e0d677c-39ac-4435-ab52-61045229f1fc"
+migrations_dir = "migrations"
