@@ -10,6 +10,11 @@ database_name = "sleepwealth-review"
 database_id = "3e0d677c-39ac-4435-ab52-61045229f1fc"
 migrations_dir = "migrations"
 
+# Opportunity Engine increment 1: daily discovery pass (see worker.mjs
+# scheduled handler). Staged only — takes effect on a founder-approved deploy.
+[triggers]
+crons = ["17 6 * * *"]
+
 [[previews.d1_databases]]
 binding = "DB"
 database_id = "f3bc7852-45b2-44a1-b86a-a6eb9cf9b01a"
