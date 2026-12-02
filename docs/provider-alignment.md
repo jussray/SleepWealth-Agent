@@ -1,13 +1,14 @@
 # Target provider architecture
 
-Owner direction: GitHub, Cloudflare, Supabase. Vercel is not a target dependency.
+Owner direction: GitHub, Cloudflare. Vercel is not a target dependency.
 
 ## Responsibilities
 
 - GitHub: canonical source, protected review, CI, exact-head release provenance.
 - Cloudflare: public web entry, educational demo hosting and edge request controls.
-- Supabase: identity and isolated educational records, subject to project binding,
-  explicit consent and tested row-level authorization.
+- Cloudflare D1: persistence for identity-adjacent and isolated educational
+  records, via the repo's existing D1 binding (DB), subject to explicit consent
+  and tested authorization.
 
 ## Migration gates
 
@@ -16,7 +17,7 @@ fetch handler. Evaluate a Workers-compatible request adapter and dependencies
 before selecting a deployment method. Containers are a possible compatibility
 route but require a paid plan; no provisioning or billing is authorized here.
 
-1. Bind the intended Cloudflare and Supabase projects; do not guess IDs or credentials.
+1. Bind the intended Cloudflare projects; do not guess IDs or credentials.
 2. Preserve the welcome, health, educational lab, and documented read-only boundaries
    in a preview. Keep financial execution, wallet connection, funding, signing and
    live-money capability disabled.

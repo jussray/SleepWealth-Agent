@@ -1,0 +1,11 @@
+{
+  "application": "SleepWealth-Agent",
+  "repository": "jussray/SleepWealth-Agent",
+  "commitSHA": "f9299d60907ddd2d2fd6585f6bf4acad582a4052",
+  "criterion": "Ecosystem onboarding inventory: repository inventoried at an exact head with root structure and component presence read from the portfolio audit matrix; staged export set generated from the house skill sources.",
+  "observedAt": "2026-12-02T11:36:24Z",
+  "evidenceHash": "67248bd6737382a6f5ee6d5d984076993d9a23564c3290cb77ad1353c6177dea",
+  "evidenceSource": "Portfolio audit lane matrix (lanes/remaining2.json) \u2014 GitHub connector readbacks at the named head; exact payload preserved in coverage/matrix-snapshot.json",
+  "status": "VERIFIED",
+  "authorizationGranted": false
+}
