@@ -1,0 +1,5 @@
+name: "local_ecosystem_onboarding"
+title: "Local ecosystem onboarding"
+description: "Bring one Juss and Co portfolio application up to the ecosystem standard, auditing its engineering structure, its skills and connector wiring, its evidence output and its place in the lifecycle. Use when an application is added to the portfolio, relaunched, or checked against the target architecture."
+category: "Work and knowledge"
+include_in_prompt: true
