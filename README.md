@@ -2,7 +2,7 @@
 
 ## Current release reality — 2026-12-20
 
-**Current main:** `15341fb516a2b7346b9beca747022ddf4c43c3f3`.
+**Application-code commit audited:** `15341fb516a2b7346b9beca747022ddf4c43c3f3`. This README status addition is documentation-only.
 
 The latest observed Vercel deployed-runtime, production-deploy and runtime-bundle workflows for this exact main were **SKIPPED**. The repository's execution boundary remains paper/mock only; Alpaca and IBKR adapters are disabled compatibility stubs, not execution adapters. The welcome flow does not implement registration or paid access. Token branding approval does not authorize token launch or live-money activity. No live trading, wallet, transfer, paid access, or production runtime is verified by the skipped deploy workflows.
 
