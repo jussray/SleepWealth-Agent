@@ -1,8 +1,8 @@
 {
   "schema": "sleepwealth-cloudflare-welcome-receipt-v1",
   "scope": "welcome-only",
-  "source_sha": "aea575017426b16e5cdc42f6a201e52bda65d352",
-  "deployment_id": "0f3aa5d1-22e3-424a-8727-2591b03e6a73",
+  "source_sha": "15341fb516a2b7346b9beca747022ddf4c43c3f3",
+  "deployment_id": "841eecd7-7837-45b9-888a-41902404ac7c",
   "public_url": "https://sleepwealth-agent.mcgill-raylene.workers.dev",
   "provider_readback": true,
   "http_verified": false,
@@ -10,5 +10,41 @@
   "supabase_connected": false,
   "live_execution": false,
   "real_money": false,
-  "version_id": "be0f97dc-e6df-4bc6-a5b7-a357635dea2e"
+  "version_id": "87bbfa8f-706d-4a53-839c-fc7ee77da51a",
+  "deployment_created_utc": "2026-12-02T14:19:13.191943Z",
+  "active_version_percent": 100,
+  "previous_receipt_path": "cloudflare/receipts/welcome-deployment-aea5750.json",
+  "observation": {
+    "kind": "non-authorizing public health and provider readback",
+    "observed_at_utc": "2026-12-25T04:43:11Z",
+    "health_path": "/health",
+    "health_http_status": 200,
+    "health_declared_source_sha": "15341fb516a2b7346b9beca747022ddf4c43c3f3",
+    "health_educational_examples_available": true,
+    "health_d1_review_demo_reported": true,
+    "health_execution_authorized": false,
+    "current_main_sha_at_observation": "176fe97b33474bfa6796042e830179660193849f",
+    "current_main_relation": "four commits ahead; only README.md and docs/2026-12-23-main-provenance-reconciliation.md changed",
+    "full_hosted_witness": "unverified; http_verified remains false pending independent complete workflow proof",
+    "runtime_scope": "public fictional education only; no account, full lab, live execution, real money or Supabase activation claimed",
+    "anonymous_http_readback": {
+      "workers_dev": {
+        "welcome": 200,
+        "lab": 200,
+        "health": 200
+      },
+      "custom_apex": {
+        "welcome": 200,
+        "lab": 200,
+        "health": 200
+      },
+      "custom_www": {
+        "welcome": "curl timeout; browser rendered",
+        "lab": 200,
+        "health": 200
+      },
+      "all_health_declared_same_source": true,
+      "notes": "Ordinary GET observations only; hosted witness not yet verified; no authenticated or finance operation."
+    }
+  }
 }
