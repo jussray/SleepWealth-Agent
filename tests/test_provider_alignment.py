@@ -26,18 +26,19 @@ def test_vercel_git_auto_deployments_are_disabled():
 
 
 def test_public_witness_identifies_its_http_client():
-    import ast
-    import textwrap
+    import importlib.util
     import urllib.request
     from unittest.mock import MagicMock, patch
 
     workflow = (ROOT / ".github/workflows/cloudflare-public-witness.yml").read_text()
-    script = textwrap.dedent(workflow.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0])
-    tree = ast.parse(script)
-    get = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "get")
+    assert "run: python scripts/verify_cloudflare_current_witness.py" in workflow
+    spec = importlib.util.spec_from_file_location(
+        "public_witness", ROOT / "scripts/verify_cloudflare_current_witness.py"
+    )
+    witness = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(witness)
     base = "https://sleepwealth-agent.mcgill-raylene.workers.dev"
-    namespace = {"urllib": urllib, "base": base}
-    exec(compile(ast.Module(body=[get], type_ignores=[]), "<witness>", "exec"), namespace)
+    assert witness.BASE == base
     with patch("urllib.request.build_opener") as build_opener:
         urlopen = build_opener.return_value.open
         response = MagicMock()
@@ -46,7 +47,7 @@ def test_public_witness_identifies_its_http_client():
         urlopen.return_value.__enter__.return_value = response
         for path in ("/", "/lab", "/health"):
             response.geturl.return_value = base + path
-            namespace["get"](path)
+            witness.get(path)
             request = urlopen.call_args.args[0]
             assert isinstance(request, urllib.request.Request)
             assert request.get_header("User-agent") == "SleepWealth-Public-Witness/1.0"
