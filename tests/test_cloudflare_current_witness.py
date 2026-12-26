@@ -31,10 +31,14 @@ class PublicWitnessTests(unittest.TestCase):
             receipt = json.loads(RECEIPT.read_text())
             for mutation in ("source", "version", "build", "percent"):
                 r = json.loads(json.dumps(receipt))
-                if mutation == "source": r["source_sha"] = "0" * 40
-                if mutation == "version": r["provider_evidence"]["build_log_version_id"] = "00000000-0000-0000-0000-000000000001"
-                if mutation == "build": r["provider_evidence"]["build_outcome"] = "failure"
-                if mutation == "percent": r["provider_evidence"]["active_version_percent"] = 50
+                if mutation == "source":
+                    r["source_sha"] = "0" * 40
+                if mutation == "version":
+                    r["provider_evidence"]["build_log_version_id"] = "00000000-0000-0000-0000-000000000001"
+                if mutation == "build":
+                    r["provider_evidence"]["build_outcome"] = "failure"
+                if mutation == "percent":
+                    r["provider_evidence"]["active_version_percent"] = 50
                 path.write_text(json.dumps(r))
                 with self.assertRaises(ValueError):
                     W.load_current_receipt(root, SOURCE)
