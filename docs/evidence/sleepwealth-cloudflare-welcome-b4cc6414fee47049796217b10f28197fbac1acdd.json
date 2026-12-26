@@ -1,0 +1,36 @@
+{
+  "schema": "sleepwealth-cloudflare-current-witness-v1",
+  "scope": "welcome-only",
+  "source_sha": "b4cc6414fee47049796217b10f28197fbac1acdd",
+  "public_url": "https://sleepwealth-agent.mcgill-raylene.workers.dev",
+  "provider_readback": true,
+  "http_verified": false,
+  "full_lab_available": false,
+  "supabase_connected": false,
+  "live_execution": false,
+  "real_money": false,
+  "execution_authorized": false,
+  "provider_evidence": {
+    "observed_at_utc": "2026-12-26T06:33:07Z",
+    "worker": "sleepwealth-agent",
+    "build_uuid": "09c85a07-1980-448e-80fd-992e0226920b",
+    "build_commit_sha": "b4cc6414fee47049796217b10f28197fbac1acdd",
+    "build_outcome": "success",
+    "build_path_filters": ["cloudflare/**", "scripts/generate_public_review_demo.py", "race/commercial_review_queue.py"],
+    "deployment_id": "ba5830b2-038c-4aaf-b1c3-7b4e64519dcd",
+    "deployment_created_utc": "2026-12-25T05:42:00.17148Z",
+    "version_id": "ebcdbfb2-be1d-48b4-8ce9-fcb670345685",
+    "build_log_version_id": "ebcdbfb2-be1d-48b4-8ce9-fcb670345685",
+    "active_version_percent": 100,
+    "custom_domain_observed": "www.sleepwealth.jussco.company"
+  },
+  "observation": {
+    "kind": "non-authorizing provider management readback and anonymous browser witness",
+    "browser_health_declared_source_sha": "b4cc6414fee47049796217b10f28197fbac1acdd",
+    "browser_welcome_rendered": true,
+    "browser_welcome_to_lab_rendered": true,
+    "hosted_complete_http_witness": "pending new source workflow verification; http_verified remains false",
+    "scope": "fictional educational examples only; no trades, payments, account activation, full lab or real money"
+  },
+  "previous_receipt_path": "cloudflare/deployment-receipt.json"
+}
